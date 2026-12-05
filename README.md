@@ -15,7 +15,7 @@ https://github.com/user-attachments/assets/ad9e1e8d-7f44-4a89-9dfa-625e05329d27
 
 ## Features
 
-- **Viewing:** Open PDFs in separate tabs, find and select text (including scanned text through local OCR), zoom, use page thumbnails and copy selections.
+- **Viewing:** Open PDFs in separate tabs, find and select text (including scanned text through local OCR), zoom, use page thumbnails and copy selections (Ctrl+Plus/Ctrl+Equal to zoom in, Ctrl+Minus to zoom out, 25% to 200%).
 - **Text and forms:** Add, edit, move or remove text-box annotations; fill PDF text and checkbox fields.
 - **Signatures:** Draw and reuse a signature, or place a PNG/JPEG signature image.
 - **Password protection:** Open encrypted PDFs using a masked password prompt and save PDFs with AES-256 encryption.

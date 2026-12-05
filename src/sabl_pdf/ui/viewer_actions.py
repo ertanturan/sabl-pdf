@@ -76,7 +76,7 @@ class ViewerActions:
 
     def change_zoom(self, factor: float) -> None:
         if self._require_document():
-            self.zoom = max(0.25, min(4.0, self.zoom * factor))
+            self.zoom = max(0.25, min(2.0, self.zoom * factor))
             self._refresh()
 
     def search_text(self) -> None:
