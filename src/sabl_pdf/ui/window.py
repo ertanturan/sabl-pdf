@@ -745,6 +745,7 @@ class MainWindow(ViewerActions, TextActions, SignatureActions, PageActions, Anno
             self.zoom,
         )
         self.canvas.set_text_selector(self.viewer.select_text)
+        self.canvas.set_text_hit_test(self.viewer.has_text_at)
         self.canvas.set_placed_items([
             (item.page, item.xref, item.bounds) for item in self.placed_items.list()
         ])
