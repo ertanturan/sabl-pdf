@@ -388,6 +388,9 @@ class MainWindow(ViewerActions, TextActions, SignatureActions, PageActions, Anno
         self.show_available_update()
 
     def _connect_tab(self, tab: DocumentTab) -> None:
+        tab.canvas.zoom_requested.connect(
+            lambda factor: self._from_tab(tab, self.change_zoom, factor)
+        )
         tab.canvas.redact_text_requested.connect(
             lambda: self._from_tab(tab, self.redact_selected_text)
         )
