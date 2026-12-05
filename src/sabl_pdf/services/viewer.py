@@ -56,6 +56,10 @@ class ViewerService:
 
     def clear_ocr_cache(self) -> None:
         self._ocr_pages.clear()
+        self._selection.clear_cache()
+
+    def has_text_at(self, page: int, point: tuple[float, float]) -> bool:
+        return self._selection.has_text_at(page, point)
 
     def select_text(
         self, page: int, start: tuple[float, float], end: tuple[float, float]
