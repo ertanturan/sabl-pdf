@@ -77,6 +77,9 @@ jobs:
         if: needs.merge-check.outputs.run_tests == 'true'
         with:
           fetch-depth: 0
+      - name: Test merged-branch cleanup
+        if: needs.merge-check.outputs.run_tests == 'true'
+        run: node --test .github/scripts/delete-merged-branches.test.cjs
       - uses: actions/setup-python@v5
         if: needs.merge-check.outputs.run_tests == 'true'
         with:
