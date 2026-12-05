@@ -78,7 +78,7 @@ def test_auto_check_starts_when_never_checked(tmp_path) -> None:
     window.close()
 
 
-def test_recent_successful_check_still_checks_on_startup(tmp_path) -> None:
+def test_recent_successful_check_still_checks_on_startup(tmp_path, monkeypatch) -> None:
     pytest.importorskip("PySide6")
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication
@@ -87,7 +87,8 @@ def test_recent_successful_check_still_checks_on_startup(tmp_path) -> None:
 
     application = QApplication.instance() or QApplication([])
     settings = QSettings(str(tmp_path / "recent.ini"), QSettings.Format.IniFormat)
-    settings.setValue("updates/last_successful_check", 123456.0)
+    settings.setValue("updates/last_successful_check", 199999.0)
+    monkeypatch.setattr("sabl_pdf.ui.window.time.time", lambda: 200000.0)
     window = MainWindow(settings=settings)
     network = Mock()
     network.get.return_value = Mock()
