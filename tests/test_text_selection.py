@@ -89,3 +89,35 @@ def test_ocr_fallback_supplies_selectable_characters(session, monkeypatch) -> No
     assert selection.text == "Ne"
     assert ocr_get.call_count == 1
     assert selection_glyphs.call_count == 2
+
+
+def test_text_hit_testing_detects_native_glyphs(session) -> None:
+    service = TextSelectionService(session)
+
+    on_text = service.has_text_at(0, (52, 45))
+    on_blank = service.has_text_at(0, (250, 300))
+
+    assert on_text is True
+    assert on_blank is False
+
+
+def test_text_hit_testing_uses_rotated_page_coordinates(session) -> None:
+    session.document[0].set_rotation(90)
+    service = TextSelectionService(session)
+
+    on_text = service.has_text_at(0, (355, 52))
+
+    assert on_text is True
+
+
+def test_text_hit_testing_cache_can_be_invalidated_after_edits(session) -> None:
+    service = TextSelectionService(session)
+    service.has_text_at(0, (200, 195))
+    session.document[0].insert_text((200, 200), "New")
+
+    before = service.has_text_at(0, (201, 195))
+    service.clear_cache()
+    after = service.has_text_at(0, (201, 195))
+
+    assert before is False
+    assert after is True
