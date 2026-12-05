@@ -27,6 +27,25 @@ class TextSelectionService:
     ) -> None:
         self._session = session
         self._ocr_pages = ocr_pages or OcrTextPages(session)
+        self._native_glyph_cache: dict[int, list[TextGlyph]] = {}
+
+    def clear_cache(self) -> None:
+        self._native_glyph_cache.clear()
+
+    def _native_glyphs(self, page_index: int) -> list[TextGlyph]:
+        if page_index not in self._native_glyph_cache:
+            self._native_glyph_cache[page_index] = self._glyphs(
+                self._session.document[page_index]
+            )
+        return self._native_glyph_cache[page_index]
+
+    def has_text_at(self, page_index: int, point: tuple[float, float]) -> bool:
+        page = self._session.document[page_index]
+        source = fitz.Point(point) * page.derotation_matrix
+        return any(
+            fitz.Rect(glyph.bounds).contains(source)
+            for glyph in self._native_glyphs(page_index)
+        )
 
     def select(
         self,
@@ -35,7 +54,7 @@ class TextSelectionService:
         end: tuple[float, float],
     ) -> TextSelection | None:
         page = self._session.document[page_index]
-        glyphs = self._glyphs(page)
+        glyphs = self._native_glyphs(page_index)
         source = fitz.Point(start) * page.derotation_matrix
         target = fitz.Point(end) * page.derotation_matrix
         first = self._caret(glyphs, source, require_near=True) if glyphs else None
