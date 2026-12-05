@@ -13,7 +13,7 @@ from sabl_pdf import __version__
 from sabl_pdf.branding import DISPLAY_NAME
 from sabl_pdf.services.release_notes import installed_release_notes
 from sabl_pdf.services.update_launcher import launch_verified_installer
-from sabl_pdf.services.updates import AvailableUpdate, automatic_check_due, parse_latest_release
+from sabl_pdf.services.updates import AvailableUpdate, parse_latest_release
 from sabl_pdf.ui.update_available_dialog import UpdateAvailableDialog
 from sabl_pdf.ui.update_download_thread import UpdateDownloadThread
 from sabl_pdf.ui.whats_new_dialog import WhatsNewDialog
@@ -232,9 +232,7 @@ class MainWindow(ViewerActions, TextActions, SignatureActions, PageActions, Anno
     def check_for_updates_automatically(self) -> None:
         if not self.auto_updates_action.isChecked():
             return
-        last = self._ui_settings.value("updates/last_successful_check", 0.0, type=float)
-        if automatic_check_due(last, time.time()):
-            self._request_update_check(manual=False)
+        self._request_update_check(manual=False)
 
     def _request_update_check(self, manual: bool) -> None:
         if self._pending_update_reply is not None:

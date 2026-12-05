@@ -10,7 +10,7 @@ Simple PDF is a Windows-only Python 3.12/PySide6 application. PyInstaller builds
 
 ## Desired experience
 
-- Automatically check for a newer stable release on launch, without blocking document opening, and no more than once every 24 hours thereafter.
+- Automatically check for a newer stable release on every launch, without blocking document opening.
 - Keep `Help > What's New` always available with offline notes for the installed version, including after updates. On launch after a recorded version change, show those notes once, without a permanent opt-out. Add `Help > Check for updates` for an immediate manual check and a setting to disable automatic checks.
 - When an upgrade exists, show `Current vX.Y.Z`, `Available vA.B.C`, and only the four changelog sections for the new release, with `Update now` and `Later`. Do not offer a permanent changelog-dismissal option.
 - One click starts download, verification and setup. Show progress, allow cancel before installer launch, preserve PDF documents and app settings, and reopen Simple PDF after a successful install.
@@ -52,10 +52,10 @@ Installed Simple PDF: Qt update checker
 ### Update checker
 
 - Implement a pure update-domain service under `src/sabl_pdf/services/` for SemVer comparison, manifest validation, platform compatibility and upgrade decisions; inject a network/clock interface so tests run offline.
-- Use nonblocking Qt networking in the UI coordinator. Query `/repos/ertanturan/sabl-pdf/releases/latest`; handle 404/no releases, limits, TLS, timeouts, and malformed responses. Prefer ETag conditional requests and a 24-hour cache. Skip drafts and prereleases.
+- Use nonblocking Qt networking in the UI coordinator. Query `/repos/ertanturan/sabl-pdf/releases/latest`; handle 404/no releases, limits, TLS, timeouts, and malformed responses. Cache the last successful release for offline display without suppressing future startup checks. Skip drafts and prereleases.
 - Reject versions less than or equal to the installed version, non-`vMAJOR.MINOR.PATCH` tags, unknown architectures, or missing manifest/installer assets. Do not infer a download URL from an arbitrary release description.
 - Use release-specific GitHub body text for the update dialog, never the cumulative `CHANGELOG.md`. Validate/limit displayed Markdown and never execute links or scripts from it.
-- Keep a single update check/download active, and let users cancel future downloads. Manual checks bypass the 24-hour automatic-check limit. Closing update notes never hides the persistent indicator.
+- Keep a single update check/download active, and let users cancel future downloads. Manual checks work even when automatic checks are disabled. Closing update notes never hides the persistent indicator.
 
 ### Safe one-click installer handoff
 
