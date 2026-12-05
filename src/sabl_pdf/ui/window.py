@@ -672,13 +672,14 @@ class MainWindow(ViewerActions, TextActions, SignatureActions, PageActions, Anno
         navigation.setMovable(False)
         self.addToolBar(Qt.ToolBarArea.BottomToolBarArea, navigation)
         self.navigation_actions: list[QAction] = []
-        for text, handler in [
-            ("Previous", lambda: self.change_page(-1)),
-            ("Next", lambda: self.change_page(1)),
-            ("Zoom Out", lambda: self.change_zoom(0.8)),
-            ("Zoom In", lambda: self.change_zoom(1.25)),
+        for text, handler, shortcuts in [
+            ("Previous", lambda: self.change_page(-1), []),
+            ("Next", lambda: self.change_page(1), []),
+            ("Zoom Out", lambda: self.change_zoom(0.8), ["Ctrl+-"]),
+            ("Zoom In", lambda: self.change_zoom(1.25), ["Ctrl++", "Ctrl+="]),
         ]:
             action = QAction(text, self)
+            action.setShortcuts([QKeySequence(shortcut) for shortcut in shortcuts])
             action.triggered.connect(handler)
             navigation.addAction(action)
             self.navigation_actions.append(action)
