@@ -2,7 +2,6 @@ import pytest
 
 from sabl_pdf.services.updates import (
     AvailableUpdate,
-    automatic_check_due,
     parse_latest_release,
     parse_version,
 )
@@ -80,18 +79,3 @@ def test_release_notes_are_limited_to_64_kib() -> None:
 
     with pytest.raises(ValueError, match="invalid release information"):
         parse_latest_release(payload, "1.0.0")
-
-
-@pytest.mark.parametrize(
-    ("last", "now", "expected"),
-    (
-        (0.0, 180000.0, True),
-        (100000.0, 186399.0, False),
-        (100000.0, 186400.0, True),
-        (200000.0, 100000.0, True),
-    ),
-)
-def test_automatic_check_interval(last: float, now: float, expected: bool) -> None:
-    due = automatic_check_due(last, now)
-
-    assert due is expected

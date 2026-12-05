@@ -78,26 +78,48 @@ def test_auto_check_starts_when_never_checked(tmp_path) -> None:
     window.close()
 
 
-def test_recent_successful_check_does_not_repeat_on_startup(tmp_path) -> None:
+def test_recent_successful_check_still_checks_on_startup(tmp_path) -> None:
     pytest.importorskip("PySide6")
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication
-    from time import time
 
     from sabl_pdf.ui.window import MainWindow
 
     application = QApplication.instance() or QApplication([])
     settings = QSettings(str(tmp_path / "recent.ini"), QSettings.Format.IniFormat)
-    settings.setValue("updates/last_successful_check", time())
+    settings.setValue("updates/last_successful_check", 123456.0)
     window = MainWindow(settings=settings)
     network = Mock()
+    network.get.return_value = Mock()
     window._update_manager = network
 
     window.check_for_updates_automatically()
 
     assert application is not None
-    network.get.assert_not_called()
-    assert window.check_updates_action.isEnabled()
+    network.get.assert_called_once()
+    assert not window.check_updates_action.isEnabled()
+    window.close()
+
+
+def test_automatic_checks_do_not_overlap(tmp_path) -> None:
+    pytest.importorskip("PySide6")
+    from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QApplication
+
+    from sabl_pdf.ui.window import MainWindow
+
+    application = QApplication.instance() or QApplication([])
+    settings = QSettings(str(tmp_path / "overlap.ini"), QSettings.Format.IniFormat)
+    window = MainWindow(settings=settings)
+    network = Mock()
+    network.get.return_value = Mock()
+    window._update_manager = network
+
+    window.check_for_updates_automatically()
+    window.check_for_updates_automatically()
+
+    assert application is not None
+    network.get.assert_called_once()
     window.close()
 
 
