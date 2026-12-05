@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 from PySide6.QtCore import Qt, QRectF, QTimer, Signal
-from PySide6.QtGui import QBrush, QColor, QImage, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import QBrush, QColor, QImage, QPainterPath, QPen, QPixmap, QWheelEvent
 from PySide6.QtWidgets import QGraphicsScene, QGraphicsSimpleTextItem, QGraphicsView, QMenu
 
 
@@ -15,6 +15,7 @@ class PdfCanvas(QGraphicsView):
     text_selection_error = Signal(str)
     redact_text_requested = Signal()
     redact_area_requested = Signal()
+    zoom_requested = Signal(float)
 
     def __init__(self) -> None:
         super().__init__()
@@ -455,6 +456,15 @@ class PdfCanvas(QGraphicsView):
     def delete_selected_item(self) -> None:
         if self._selected_item is not None:
             self.item_delete_requested.emit(*self._selected_item)
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        if not event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            super().wheelEvent(event)
+            return
+        delta = event.angleDelta().y()
+        if delta:
+            self.zoom_requested.emit(1.25 ** (delta / 120))
+        event.accept()
 
     def keyPressEvent(self, event) -> None:
         if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
