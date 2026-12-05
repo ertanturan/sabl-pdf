@@ -25,6 +25,7 @@ class PdfCanvas(QGraphicsView):
         self._page_items: dict[int, object] = {}
         self._render_page: Callable | None = None
         self._text_selector: Callable | None = None
+        self._text_hit_test: Callable | None = None
         self._text_selection = None
         self._text_drag_origin = None
         self._text_highlights: list = []
@@ -62,6 +63,8 @@ class PdfCanvas(QGraphicsView):
         self._text_selection = None
         self._text_drag_origin = None
         self._text_highlights = []
+        if not self._selection_enabled:
+            self.setCursor(Qt.CursorShape.ArrowCursor)
         self._preview_item = None
         self._search_highlight = None
         self._item_outline = None
@@ -234,10 +237,31 @@ class PdfCanvas(QGraphicsView):
     def leaveEvent(self, event) -> None:
         if self._preview_item is not None:
             self._preview_item.hide()
+        if not self._selection_enabled:
+            self.setCursor(Qt.CursorShape.ArrowCursor)
         super().leaveEvent(event)
 
     def set_text_selector(self, selector: Callable | None) -> None:
         self._text_selector = selector
+
+    def set_text_hit_test(self, hit_test: Callable | None) -> None:
+        self._text_hit_test = hit_test
+
+    def _update_hover_cursor(self, scene_position) -> None:
+        page = self._page_at(scene_position)
+        if page is None or self._item_at(scene_position) is not None or self._text_hit_test is None:
+            self.setCursor(Qt.CursorShape.ArrowCursor)
+            return
+        bounds = self._page_rects[page]
+        point = (
+            (scene_position.x() - bounds.left()) / self._zoom,
+            (scene_position.y() - bounds.top()) / self._zoom,
+        )
+        try:
+            on_text = self._text_hit_test(page, point)
+        except (RuntimeError, ValueError):
+            on_text = False
+        self.setCursor(Qt.CursorShape.IBeamCursor if on_text else Qt.CursorShape.ArrowCursor)
 
     def selected_text(self) -> str:
         return self._text_selection.text if self._text_selection is not None else ""
@@ -524,6 +548,8 @@ class PdfCanvas(QGraphicsView):
             self._rubber_band.setRect(QRectF(self._origin, position).normalized())
             event.accept()
             return
+        if not self._selection_enabled:
+            self._update_hover_cursor(self.mapToScene(event.position().toPoint()))
         super().mouseMoveEvent(event)
 
     def cancel_selection(self) -> None:
